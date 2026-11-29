@@ -63,7 +63,7 @@ test("guides a player through the live tutorial flow", async ({ page }) => {
   await clickTutorialTarget(page, world, "Combat Infantry");
   await page.getByRole("tab", { name: "Selected" }).click();
   await expect(page.getByTestId("selected-kind")).toHaveText("Infantry");
-  await clickTutorialTarget(page, world, "Drill target", "right", ["Control"]);
+  await clickTutorialTarget(page, world, "Drill target", "right");
   await expect(page.getByTestId("command-notice")).toContainText("order issued.", {
     timeout: 2000,
   });
