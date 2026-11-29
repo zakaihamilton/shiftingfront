@@ -99,9 +99,11 @@ async function tutorialTargetPoint(
   const focusY = Math.round(focus.y);
   const focusHeight = heightAt(world, focusX, focusY);
   const focusAnchor = tileToScreen(focusX, focusY, { x: 0, y: 0, zoom: 1 }, focusHeight);
+  const tutorialYBias = Math.min(0.7, Math.max(focusYBias, 120 / dimensions.height));
+  const cameraYBias = Math.min(0.7, tutorialYBias + TILE_H / (2 * dimensions.height));
   const camera = {
     x: dimensions.width / 2 - focusAnchor.x,
-    y: dimensions.height * focusYBias - focusAnchor.y,
+    y: dimensions.height * cameraYBias - focusAnchor.y,
     zoom: 1,
   };
   clampCamera(

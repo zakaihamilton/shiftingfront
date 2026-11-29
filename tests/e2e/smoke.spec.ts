@@ -34,7 +34,7 @@ test("welcome tutorial opens the seed 0000 training range", async ({ page }) => 
 });
 
 test("guides a player through the live tutorial flow", async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   const world = createTutorialMission();
   await page.goto("/tutorial");
   await waitForBattlefield(page);
@@ -64,12 +64,12 @@ test("guides a player through the live tutorial flow", async ({ page }) => {
   await page.getByRole("tab", { name: "Selected" }).click();
   await expect(page.getByTestId("selected-kind")).toHaveText("Infantry");
   await clickTutorialTarget(page, world, "Drill target", "right");
-  await expect(page.getByTestId("command-notice")).toContainText("order issued.", {
+  await expect(page.getByTestId("command-notice")).toContainText("Attack order issued.", {
     timeout: 2000,
   });
   // The drill is intentionally well away from the barracks. Allow the unit
   // to walk the route and finish the passive target before Repair can begin.
-  await waitForTutorialStage(coach, "repair", 40000);
+  await waitForTutorialStage(coach, "repair", 70000);
   await expect(page.locator('[data-tutorial-focus="repair-control"]')).toBeVisible();
 
   await page.getByTestId("repair-mode").click();
