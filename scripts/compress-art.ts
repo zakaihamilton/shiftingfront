@@ -63,7 +63,9 @@ function resolveTargets(names: string[]): string[] {
       dirs.push(mapped);
       continue;
     }
-    throw new Error(`Unknown target "${name}". Use portraits, sprites, terrain, results, textures, or all.`);
+    throw new Error(
+      `Unknown target "${name}". Use portraits, sprites, terrain, results, textures, or all.`,
+    );
   }
   return [...new Set(dirs)];
 }
@@ -120,7 +122,9 @@ async function main(): Promise<void> {
     const outputBytes = statSync(webp).size;
     after += outputBytes;
     if (!isWebp) unlinkSync(input);
-    console.log(`${relative(process.cwd(), input)}  ${formatBytes(inputBytes)} → ${formatBytes(outputBytes)}`);
+    console.log(
+      `${relative(process.cwd(), input)}  ${formatBytes(inputBytes)} → ${formatBytes(outputBytes)}`,
+    );
   }
 
   console.log(

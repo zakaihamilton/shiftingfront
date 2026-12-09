@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const instrumentedTimeout = process.env.NODE_V8_COVERAGE || process.env.VITEST_COVERAGE ? 180_000 : 30_000;
+const instrumentedTimeout =
+  process.env.NODE_V8_COVERAGE || process.env.VITEST_COVERAGE ? 180_000 : 30_000;
 
 export default defineConfig({
   test: {
@@ -77,9 +78,7 @@ export default defineConfig({
         "components/ui/ConsoleLabel.tsx",
         "components/ui/MetalPanel.tsx",
       ],
-      exclude: [
-        "**/*.module.css",
-      ],
+      exclude: ["**/*.module.css"],
       thresholds: {
         statements: 70,
         lines: 70,

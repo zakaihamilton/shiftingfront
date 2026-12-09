@@ -146,7 +146,9 @@ function maxMouthSignal(idleRgba: ArrayLike<number>, talkRgba: ArrayLike<number>
   for (let y = y0; y < y1; y += 1) {
     let total = 0;
     for (let x = x0; x < x1; x += 1) {
-      total += Math.abs(idle[y * PORTRAIT_MEASURE_WIDTH + x]! - talk[y * PORTRAIT_MEASURE_WIDTH + x]!);
+      total += Math.abs(
+        idle[y * PORTRAIT_MEASURE_WIDTH + x]! - talk[y * PORTRAIT_MEASURE_WIDTH + x]!,
+      );
     }
     best = Math.max(best, total / (x1 - x0));
   }
@@ -158,7 +160,12 @@ function validateClip(clip: PortraitClip, mouthSignal: number): string[] {
   if (mouthSignal < MOUTH_SIGNAL_THRESHOLD) {
     failures.push(`mouth signal ${mouthSignal.toFixed(2)} < ${MOUTH_SIGNAL_THRESHOLD}`);
   }
-  if (clip.cx < MOUTH_REGION.cx0 || clip.cx > MOUTH_REGION.cx1 || clip.cy < MOUTH_REGION.cy0 || clip.cy > MOUTH_REGION.cy1) {
+  if (
+    clip.cx < MOUTH_REGION.cx0 ||
+    clip.cx > MOUTH_REGION.cx1 ||
+    clip.cy < MOUTH_REGION.cy0 ||
+    clip.cy > MOUTH_REGION.cy1
+  ) {
     failures.push(
       `mouth ${formatClip(clip)} is outside expected face region x ${MOUTH_REGION.cx0}-${MOUTH_REGION.cx1}, y ${MOUTH_REGION.cy0}-${MOUTH_REGION.cy1}`,
     );
@@ -176,13 +183,20 @@ function validateClip(clip: PortraitClip, mouthSignal: number): string[] {
 }
 
 function validateOffset(label: string, offset: PortraitOffset): string[] {
-  if (Math.abs(offset.dx) <= MAX_SUPPORTED_FRAME_DRIFT && Math.abs(offset.dy) <= MAX_SUPPORTED_FRAME_DRIFT) {
+  if (
+    Math.abs(offset.dx) <= MAX_SUPPORTED_FRAME_DRIFT &&
+    Math.abs(offset.dy) <= MAX_SUPPORTED_FRAME_DRIFT
+  ) {
     return [];
   }
-  return [`${label} ${formatOffset(offset)} exceeds supported ±${MAX_SUPPORTED_FRAME_DRIFT}px drift`];
+  return [
+    `${label} ${formatOffset(offset)} exceeds supported ±${MAX_SUPPORTED_FRAME_DRIFT}px drift`,
+  ];
 }
 
-async function calibrateAsset(asset: (typeof PORTRAIT_ASSETS)[number]): Promise<CalibratedPortrait | CalibrationFailure> {
+async function calibrateAsset(
+  asset: (typeof PORTRAIT_ASSETS)[number],
+): Promise<CalibratedPortrait | CalibrationFailure> {
   const file = join(process.cwd(), "public", asset.src.replace(/^\//, ""));
   const metadata = await sharp(file).metadata();
   const width = metadata.width;
@@ -215,7 +229,10 @@ async function calibrateAsset(asset: (typeof PORTRAIT_ASSETS)[number]): Promise<
     readFrame(file, width, height, 1),
     readFrame(file, width, height, 2),
   ]);
-  const registrationWindow = portraitRegistrationWindow(PORTRAIT_MEASURE_WIDTH, PORTRAIT_MEASURE_HEIGHT);
+  const registrationWindow = portraitRegistrationWindow(
+    PORTRAIT_MEASURE_WIDTH,
+    PORTRAIT_MEASURE_HEIGHT,
+  );
   const talkOffset = measurePortraitOffset(
     idle,
     talk,
@@ -228,7 +245,12 @@ async function calibrateAsset(asset: (typeof PORTRAIT_ASSETS)[number]): Promise<
   // clips the mouth. Detect against the registered frame so frame drift cannot
   // masquerade as a second mouth feature (or move the detector toward the
   // eyes, hair, or collar).
-  const registeredTalk = translateRgba(talk, PORTRAIT_MEASURE_WIDTH, PORTRAIT_MEASURE_HEIGHT, talkOffset);
+  const registeredTalk = translateRgba(
+    talk,
+    PORTRAIT_MEASURE_WIDTH,
+    PORTRAIT_MEASURE_HEIGHT,
+    talkOffset,
+  );
   const mouthSignal = maxMouthSignal(idle, registeredTalk);
   const mouthClip = detectPortraitMouthClip(
     idle,
@@ -236,7 +258,12 @@ async function calibrateAsset(asset: (typeof PORTRAIT_ASSETS)[number]): Promise<
     PORTRAIT_MEASURE_HEIGHT,
     registeredTalk,
   );
-  const blinkOffset = resolvePortraitBlinkAlignment(idle, blink, PORTRAIT_MEASURE_WIDTH, PORTRAIT_MEASURE_HEIGHT);
+  const blinkOffset = resolvePortraitBlinkAlignment(
+    idle,
+    blink,
+    PORTRAIT_MEASURE_WIDTH,
+    PORTRAIT_MEASURE_HEIGHT,
+  );
   const failures = [
     ...validateClip(mouthClip, mouthSignal),
     ...validateOffset("talk offset", talkOffset),
@@ -272,7 +299,8 @@ function readExistingCalibration(): string | null {
   try {
     return readFileSync(CALIBRATION_FILE, "utf8");
   } catch (error: unknown) {
-    if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") return null;
+    if (error && typeof error === "object" && "code" in error && error.code === "ENOENT")
+      return null;
     throw error;
   }
 }
@@ -306,7 +334,9 @@ async function main(): Promise<void> {
   }
 
   if (failures.length > 0) {
-    console.error(`Calibration failed for ${failures.length} asset${failures.length === 1 ? "" : "s"}.`);
+    console.error(
+      `Calibration failed for ${failures.length} asset${failures.length === 1 ? "" : "s"}.`,
+    );
     if (!write && !check) return;
     process.exitCode = 1;
     return;
@@ -316,7 +346,9 @@ async function main(): Promise<void> {
   const existing = readExistingCalibration();
   if (check) {
     if (existing !== generated) {
-      console.error(`Calibration data is stale: ${relative(process.cwd(), CALIBRATION_FILE)} differs.`);
+      console.error(
+        `Calibration data is stale: ${relative(process.cwd(), CALIBRATION_FILE)} differs.`,
+      );
       console.error("Run pnpm calibrate-portraits --write and commit the generated file.");
       process.exitCode = 1;
       return;
@@ -330,12 +362,16 @@ async function main(): Promise<void> {
       console.log(`Calibration data is already current for ${results.length} portraits.`);
     } else {
       writeFileSync(CALIBRATION_FILE, generated);
-      console.log(`Wrote ${relative(process.cwd(), CALIBRATION_FILE)} for ${results.length} portraits.`);
+      console.log(
+        `Wrote ${relative(process.cwd(), CALIBRATION_FILE)} for ${results.length} portraits.`,
+      );
     }
     return;
   }
 
-  console.log(`Report complete for ${results.length} portraits. Use --write to update tracked calibration data.`);
+  console.log(
+    `Report complete for ${results.length} portraits. Use --write to update tracked calibration data.`,
+  );
 }
 
 main().catch((error: unknown) => {

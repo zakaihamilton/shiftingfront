@@ -32,7 +32,8 @@ async function extractCutout(imagePath) {
     .raw()
     .toBuffer({ resolveWithObject: true });
   const { width, height, channels } = info;
-  if (channels !== 3) throw new Error(`Expected RGB source image, got ${channels} channels: ${imagePath}`);
+  if (channels !== 3)
+    throw new Error(`Expected RGB source image, got ${channels} channels: ${imagePath}`);
 
   const pixelCount = width * height;
   const visited = new Uint8Array(pixelCount);
@@ -106,17 +107,24 @@ async function extractCutout(imagePath) {
         (y > 0 && visited[pixel - width]) ||
         (y + 1 < height && visited[pixel + width]);
       const brightness = (r + g + b) / 3;
-      const alpha = touchesBackground
-        ? Math.max(0, Math.min(1, (255 - brightness) / 65))
-        : 1;
+      const alpha = touchesBackground ? Math.max(0, Math.min(1, (255 - brightness) / 65)) : 1;
       rgba[targetOffset + 3] = Math.round(alpha * 255);
       if (alpha > 0 && alpha < 1) {
         // The checked-in source images have a white matte. Remove its color
         // contribution from anti-aliased edge pixels before storing alpha, or
         // the cutout will show a pale outline on the battlefield.
-        rgba[targetOffset] = Math.max(0, Math.min(255, Math.round((r - 255 * (1 - alpha)) / alpha)));
-        rgba[targetOffset + 1] = Math.max(0, Math.min(255, Math.round((g - 255 * (1 - alpha)) / alpha)));
-        rgba[targetOffset + 2] = Math.max(0, Math.min(255, Math.round((b - 255 * (1 - alpha)) / alpha)));
+        rgba[targetOffset] = Math.max(
+          0,
+          Math.min(255, Math.round((r - 255 * (1 - alpha)) / alpha)),
+        );
+        rgba[targetOffset + 1] = Math.max(
+          0,
+          Math.min(255, Math.round((g - 255 * (1 - alpha)) / alpha)),
+        );
+        rgba[targetOffset + 2] = Math.max(
+          0,
+          Math.min(255, Math.round((b - 255 * (1 - alpha)) / alpha)),
+        );
       }
 
       if (rgba[targetOffset + 3] >= 12) {
@@ -164,7 +172,13 @@ async function renderView(view) {
       background: { r: 0, g: 0, b: 0, alpha: 0 },
     },
   })
-    .composite([{ input: resized, left: Math.round((CANVAS_SIZE - view.targetWidth) / 2), top: GROUND_Y - targetHeight }])
+    .composite([
+      {
+        input: resized,
+        left: Math.round((CANVAS_SIZE - view.targetWidth) / 2),
+        top: GROUND_Y - targetHeight,
+      },
+    ])
     .webp({ quality: 92, alphaQuality: 100 })
     .toFile(outputPath);
 
@@ -174,4 +188,6 @@ async function renderView(view) {
 
 await fs.mkdir(OUTPUT_DIR, { recursive: true });
 for (const view of VIEWS) await renderView(view);
-process.stdout.write(`Generated ${VIEWS.length} authored views with a shared y=${GROUND_Y} ground line.\n`);
+process.stdout.write(
+  `Generated ${VIEWS.length} authored views with a shared y=${GROUND_Y} ground line.\n`,
+);

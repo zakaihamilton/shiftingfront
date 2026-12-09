@@ -12,7 +12,12 @@ parentPort.on("message", (message) => {
     parentPort.close();
     return;
   }
-  if (message?.type !== "run" || !Array.isArray(message.scenarios) || !Array.isArray(message.strategies)) return;
+  if (
+    message?.type !== "run" ||
+    !Array.isArray(message.scenarios) ||
+    !Array.isArray(message.strategies)
+  )
+    return;
   try {
     const records = runBalanceSweepJob(
       { ...workerData, scenarios: message.scenarios, strategies: message.strategies },

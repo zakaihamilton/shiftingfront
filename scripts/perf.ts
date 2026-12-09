@@ -51,8 +51,8 @@ function issueBenchmarkDestinations(
   const groups = destinations.length;
   destinations.forEach((destination, index) => {
     const group = units.slice(
-      Math.floor(index * units.length / groups),
-      Math.floor((index + 1) * units.length / groups),
+      Math.floor((index * units.length) / groups),
+      Math.floor(((index + 1) * units.length) / groups),
     );
     issue(state, {
       type: "move",
@@ -164,7 +164,11 @@ const foregroundPathTimings: number[] = [];
 let pendingAfterOrder = 0;
 let pendingAfterFirstTick = 0;
 for (let sample = 0; sample < FOREGROUND_PATH_SAMPLES; sample++) {
-  const state = makeFixture({ width: 96, height: 96, win: { kind: "harvestQuota", target: 99999 } });
+  const state = makeFixture({
+    width: 96,
+    height: 96,
+    win: { kind: "harvestQuota", target: 99999 },
+  });
   const units = addBenchmarkFormation(state);
   const started = performance.now();
   issue(state, {
@@ -196,7 +200,11 @@ const largeGroupOrderTimings: number[] = [];
 let largeGroupPendingAfterOrder = 0;
 let largeGroupPendingAfterFirstTick = 0;
 for (let sample = 0; sample < FOREGROUND_PATH_SAMPLES; sample++) {
-  const state = makeFixture({ width: 96, height: 96, win: { kind: "harvestQuota", target: 99999 } });
+  const state = makeFixture({
+    width: 96,
+    height: 96,
+    win: { kind: "harvestQuota", target: 99999 },
+  });
   addBuilding(state, 0, "constructionYard", 0, 0);
   const units = Array.from({ length: LARGE_GROUP_UNITS }, (_, i) =>
     addUnit(state, 0, "infantry", 3 + (i % 12), 4 + Math.floor(i / 12)),
@@ -241,8 +249,18 @@ type RoutingSample = {
   maxMs: number;
 };
 
-function routingSample(seed: number, scenario: string, destinations: { x: number; y: number }[], invalidate = false): RoutingSample {
-  const state = makeFixture({ seed, width: 96, height: 96, win: { kind: "harvestQuota", target: 99999 } });
+function routingSample(
+  seed: number,
+  scenario: string,
+  destinations: { x: number; y: number }[],
+  invalidate = false,
+): RoutingSample {
+  const state = makeFixture({
+    seed,
+    width: 96,
+    height: 96,
+    win: { kind: "harvestQuota", target: 99999 },
+  });
   const units = addBenchmarkFormation(state);
   issueBenchmarkDestinations(state, units, destinations);
   // Static occupancy is cached independently from flow fields in a live
@@ -260,7 +278,8 @@ function routingSample(seed: number, scenario: string, destinations: { x: number
   if (invalidate) {
     const revision = state.navigationRevision;
     addBuilding(state, 1, "power", 50, 50);
-    if (state.navigationRevision === revision) throw new Error("Navigation revision did not change during benchmark setup");
+    if (state.navigationRevision === revision)
+      throw new Error("Navigation revision did not change during benchmark setup");
     issueBenchmarkDestinations(state, units, destinations);
     measureFields();
   }
@@ -286,15 +305,30 @@ flowFieldFor(routingWarmup, { x: 8, y: 8 });
 // The small warm-up does not exercise the 96x96 queue and navigation buffers
 // used by the routing budget. Warm the same-size workload as well so the
 // measured sample reflects routing cost rather than first-use compilation.
-const fullRoutingWarmup = makeFixture({ width: 96, height: 96, win: { kind: "harvestQuota", target: 99999 } });
+const fullRoutingWarmup = makeFixture({
+  width: 96,
+  height: 96,
+  win: { kind: "harvestQuota", target: 99999 },
+});
 addBuilding(fullRoutingWarmup, 0, "constructionYard", 0, 0);
-for (const destination of [{ x: 80, y: 80 }, { x: 72, y: 72 }, { x: 80, y: 24 }, { x: 24, y: 80 }, { x: 48, y: 48 }]) {
+for (const destination of [
+  { x: 80, y: 80 },
+  { x: 72, y: 72 },
+  { x: 80, y: 24 },
+  { x: 24, y: 80 },
+  { x: 48, y: 48 },
+]) {
   flowFieldFor(fullRoutingWarmup, destination);
 }
 
 const routingSamples = [
   routingSample(0, "one flow field serves 48-unit formation", [{ x: 80, y: 80 }]),
-  routingSample(421, "four simultaneous destinations", [{ x: 72, y: 72 }, { x: 80, y: 24 }, { x: 24, y: 80 }, { x: 48, y: 48 }]),
+  routingSample(421, "four simultaneous destinations", [
+    { x: 72, y: 72 },
+    { x: 80, y: 24 },
+    { x: 24, y: 80 },
+    { x: 48, y: 48 },
+  ]),
   routingSample(9999, "building invalidation", [{ x: 80, y: 80 }], true),
 ];
 
@@ -317,55 +351,139 @@ for (let i = 0; i < BLOCKED_COMBAT_TICKS; i++) {
   if (i >= SIM_WARMUP_TICKS / 2) blockedCombatTimings.push(performance.now() - started);
 }
 
-const atlasFailures = atlasSamples.filter((sample) => sample.ms > MAX_ATLAS_MS || sample.bytes > MAX_ATLAS_BYTES);
-const simulationFailures = simulationSamples.filter((sample) => sample.p95Ms > MAX_SIM_P95_MS || sample.p99Ms > MAX_SIM_P99_MS);
-const foregroundPathFailures = foregroundPathSample.p95Ms > MAX_FOREGROUND_PATH_P95_MS || foregroundPathSample.p99Ms > MAX_FOREGROUND_PATH_P99_MS;
-const largeGroupPathFailures = largeGroupPathSample.tickP95Ms > MAX_FOREGROUND_PATH_P95_MS || largeGroupPathSample.tickP99Ms > MAX_FOREGROUND_PATH_P99_MS;
-const largeGroupOrderFailures = largeGroupPathSample.orderP95Ms > MAX_FOREGROUND_PATH_P95_MS || largeGroupPathSample.orderP99Ms > MAX_FOREGROUND_PATH_P99_MS;
+const atlasFailures = atlasSamples.filter(
+  (sample) => sample.ms > MAX_ATLAS_MS || sample.bytes > MAX_ATLAS_BYTES,
+);
+const simulationFailures = simulationSamples.filter(
+  (sample) => sample.p95Ms > MAX_SIM_P95_MS || sample.p99Ms > MAX_SIM_P99_MS,
+);
+const foregroundPathFailures =
+  foregroundPathSample.p95Ms > MAX_FOREGROUND_PATH_P95_MS ||
+  foregroundPathSample.p99Ms > MAX_FOREGROUND_PATH_P99_MS;
+const largeGroupPathFailures =
+  largeGroupPathSample.tickP95Ms > MAX_FOREGROUND_PATH_P95_MS ||
+  largeGroupPathSample.tickP99Ms > MAX_FOREGROUND_PATH_P99_MS;
+const largeGroupOrderFailures =
+  largeGroupPathSample.orderP95Ms > MAX_FOREGROUND_PATH_P95_MS ||
+  largeGroupPathSample.orderP99Ms > MAX_FOREGROUND_PATH_P99_MS;
 const blockedCombatSummary = summarizeTimings(blockedCombatTimings);
-const routingFailures = routingSamples.filter((sample) => sample.p95Ms > MAX_FOREGROUND_PATH_P95_MS || sample.p99Ms > MAX_FOREGROUND_PATH_P99_MS);
-console.log(JSON.stringify({
-  maxAtlasMs: MAX_ATLAS_MS,
-  maxAtlasBytes: MAX_ATLAS_BYTES,
-  maxSimulationP95Ms: MAX_SIM_P95_MS,
-  maxSimulationP99Ms: MAX_SIM_P99_MS,
-  maxBlockedCombatP95Ms: MAX_BLOCKED_COMBAT_P95_MS,
-  maxBlockedCombatP99Ms: MAX_BLOCKED_COMBAT_P99_MS,
-  maxForegroundPathP95Ms: MAX_FOREGROUND_PATH_P95_MS,
-  maxForegroundPathP99Ms: MAX_FOREGROUND_PATH_P99_MS,
-  simulationTicks: SIM_TICKS,
-  atlasSamples,
-  simulationSamples,
-  foregroundPath: foregroundPathSample,
-  largeGroupPath: largeGroupPathSample,
-  routing: routingSamples,
-  blockedCombat: {
-    units: BLOCKED_COMBAT_UNITS,
-    ticks: BLOCKED_COMBAT_TICKS,
-    ...blockedCombatSummary,
-  },
-}, null, 2));
-if (atlasFailures.length || simulationFailures.length || blockedCombatSummary.p95Ms > MAX_BLOCKED_COMBAT_P95_MS || blockedCombatSummary.p99Ms > MAX_BLOCKED_COMBAT_P99_MS || foregroundPathFailures || largeGroupPathFailures || largeGroupOrderFailures || routingFailures.length) {
+const routingFailures = routingSamples.filter(
+  (sample) =>
+    sample.p95Ms > MAX_FOREGROUND_PATH_P95_MS || sample.p99Ms > MAX_FOREGROUND_PATH_P99_MS,
+);
+console.log(
+  JSON.stringify(
+    {
+      maxAtlasMs: MAX_ATLAS_MS,
+      maxAtlasBytes: MAX_ATLAS_BYTES,
+      maxSimulationP95Ms: MAX_SIM_P95_MS,
+      maxSimulationP99Ms: MAX_SIM_P99_MS,
+      maxBlockedCombatP95Ms: MAX_BLOCKED_COMBAT_P95_MS,
+      maxBlockedCombatP99Ms: MAX_BLOCKED_COMBAT_P99_MS,
+      maxForegroundPathP95Ms: MAX_FOREGROUND_PATH_P95_MS,
+      maxForegroundPathP99Ms: MAX_FOREGROUND_PATH_P99_MS,
+      simulationTicks: SIM_TICKS,
+      atlasSamples,
+      simulationSamples,
+      foregroundPath: foregroundPathSample,
+      largeGroupPath: largeGroupPathSample,
+      routing: routingSamples,
+      blockedCombat: {
+        units: BLOCKED_COMBAT_UNITS,
+        ticks: BLOCKED_COMBAT_TICKS,
+        ...blockedCombatSummary,
+      },
+    },
+    null,
+    2,
+  ),
+);
+if (
+  atlasFailures.length ||
+  simulationFailures.length ||
+  blockedCombatSummary.p95Ms > MAX_BLOCKED_COMBAT_P95_MS ||
+  blockedCombatSummary.p99Ms > MAX_BLOCKED_COMBAT_P99_MS ||
+  foregroundPathFailures ||
+  largeGroupPathFailures ||
+  largeGroupOrderFailures ||
+  routingFailures.length
+) {
   const failures = [
     ...atlasFailures.flatMap((sample) => [
-      ...(sample.ms > MAX_ATLAS_MS ? [`metric=terrain atlas ms actual=${sample.ms.toFixed(2)} threshold=${MAX_ATLAS_MS} seed=${sample.seed} scenario=mission-${sample.mission}`] : []),
-      ...(sample.bytes > MAX_ATLAS_BYTES ? [`metric=terrain atlas bytes actual=${sample.bytes} threshold=${MAX_ATLAS_BYTES} seed=${sample.seed} scenario=mission-${sample.mission}`] : []),
+      ...(sample.ms > MAX_ATLAS_MS
+        ? [
+            `metric=terrain atlas ms actual=${sample.ms.toFixed(2)} threshold=${MAX_ATLAS_MS} seed=${sample.seed} scenario=mission-${sample.mission}`,
+          ]
+        : []),
+      ...(sample.bytes > MAX_ATLAS_BYTES
+        ? [
+            `metric=terrain atlas bytes actual=${sample.bytes} threshold=${MAX_ATLAS_BYTES} seed=${sample.seed} scenario=mission-${sample.mission}`,
+          ]
+        : []),
     ]),
     ...simulationFailures.flatMap((sample) => [
-      ...(sample.p95Ms > MAX_SIM_P95_MS ? [`metric=simulation p95 ms actual=${sample.p95Ms.toFixed(2)} threshold=${MAX_SIM_P95_MS} seed=${sample.seed} scenario=mission-${sample.mission}`] : []),
-      ...(sample.p99Ms > MAX_SIM_P99_MS ? [`metric=simulation p99 ms actual=${sample.p99Ms.toFixed(2)} threshold=${MAX_SIM_P99_MS} seed=${sample.seed} scenario=mission-${sample.mission}`] : []),
+      ...(sample.p95Ms > MAX_SIM_P95_MS
+        ? [
+            `metric=simulation p95 ms actual=${sample.p95Ms.toFixed(2)} threshold=${MAX_SIM_P95_MS} seed=${sample.seed} scenario=mission-${sample.mission}`,
+          ]
+        : []),
+      ...(sample.p99Ms > MAX_SIM_P99_MS
+        ? [
+            `metric=simulation p99 ms actual=${sample.p99Ms.toFixed(2)} threshold=${MAX_SIM_P99_MS} seed=${sample.seed} scenario=mission-${sample.mission}`,
+          ]
+        : []),
     ]),
-    ...(blockedCombatSummary.p95Ms > MAX_BLOCKED_COMBAT_P95_MS ? [`metric=blocked combat p95 ms actual=${blockedCombatSummary.p95Ms.toFixed(2)} threshold=${MAX_BLOCKED_COMBAT_P95_MS} seed=0 scenario=blocked-los`] : []),
-    ...(blockedCombatSummary.p99Ms > MAX_BLOCKED_COMBAT_P99_MS ? [`metric=blocked combat p99 ms actual=${blockedCombatSummary.p99Ms.toFixed(2)} threshold=${MAX_BLOCKED_COMBAT_P99_MS} seed=0 scenario=blocked-los`] : []),
-    ...(foregroundPathSample.p95Ms > MAX_FOREGROUND_PATH_P95_MS ? [`metric=foreground order p95 ms actual=${foregroundPathSample.p95Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P95_MS} seed=${foregroundPathSample.seed} scenario=48-unit-formation-order`] : []),
-    ...(foregroundPathSample.p99Ms > MAX_FOREGROUND_PATH_P99_MS ? [`metric=foreground order p99 ms actual=${foregroundPathSample.p99Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P99_MS} seed=${foregroundPathSample.seed} scenario=48-unit-formation-order`] : []),
-    ...(largeGroupPathSample.tickP95Ms > MAX_FOREGROUND_PATH_P95_MS ? [`metric=large-group tick p95 ms actual=${largeGroupPathSample.tickP95Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P95_MS} seed=${largeGroupPathSample.seed} scenario=96-unit-flow-order`] : []),
-    ...(largeGroupPathSample.tickP99Ms > MAX_FOREGROUND_PATH_P99_MS ? [`metric=large-group tick p99 ms actual=${largeGroupPathSample.tickP99Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P99_MS} seed=${largeGroupPathSample.seed} scenario=96-unit-flow-order`] : []),
-    ...(largeGroupPathSample.orderP95Ms > MAX_FOREGROUND_PATH_P95_MS ? [`metric=large-group order p95 ms actual=${largeGroupPathSample.orderP95Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P95_MS} seed=${largeGroupPathSample.seed} scenario=96-unit-slot-generation`] : []),
-    ...(largeGroupPathSample.orderP99Ms > MAX_FOREGROUND_PATH_P99_MS ? [`metric=large-group order p99 ms actual=${largeGroupPathSample.orderP99Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P99_MS} seed=${largeGroupPathSample.seed} scenario=96-unit-slot-generation`] : []),
+    ...(blockedCombatSummary.p95Ms > MAX_BLOCKED_COMBAT_P95_MS
+      ? [
+          `metric=blocked combat p95 ms actual=${blockedCombatSummary.p95Ms.toFixed(2)} threshold=${MAX_BLOCKED_COMBAT_P95_MS} seed=0 scenario=blocked-los`,
+        ]
+      : []),
+    ...(blockedCombatSummary.p99Ms > MAX_BLOCKED_COMBAT_P99_MS
+      ? [
+          `metric=blocked combat p99 ms actual=${blockedCombatSummary.p99Ms.toFixed(2)} threshold=${MAX_BLOCKED_COMBAT_P99_MS} seed=0 scenario=blocked-los`,
+        ]
+      : []),
+    ...(foregroundPathSample.p95Ms > MAX_FOREGROUND_PATH_P95_MS
+      ? [
+          `metric=foreground order p95 ms actual=${foregroundPathSample.p95Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P95_MS} seed=${foregroundPathSample.seed} scenario=48-unit-formation-order`,
+        ]
+      : []),
+    ...(foregroundPathSample.p99Ms > MAX_FOREGROUND_PATH_P99_MS
+      ? [
+          `metric=foreground order p99 ms actual=${foregroundPathSample.p99Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P99_MS} seed=${foregroundPathSample.seed} scenario=48-unit-formation-order`,
+        ]
+      : []),
+    ...(largeGroupPathSample.tickP95Ms > MAX_FOREGROUND_PATH_P95_MS
+      ? [
+          `metric=large-group tick p95 ms actual=${largeGroupPathSample.tickP95Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P95_MS} seed=${largeGroupPathSample.seed} scenario=96-unit-flow-order`,
+        ]
+      : []),
+    ...(largeGroupPathSample.tickP99Ms > MAX_FOREGROUND_PATH_P99_MS
+      ? [
+          `metric=large-group tick p99 ms actual=${largeGroupPathSample.tickP99Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P99_MS} seed=${largeGroupPathSample.seed} scenario=96-unit-flow-order`,
+        ]
+      : []),
+    ...(largeGroupPathSample.orderP95Ms > MAX_FOREGROUND_PATH_P95_MS
+      ? [
+          `metric=large-group order p95 ms actual=${largeGroupPathSample.orderP95Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P95_MS} seed=${largeGroupPathSample.seed} scenario=96-unit-slot-generation`,
+        ]
+      : []),
+    ...(largeGroupPathSample.orderP99Ms > MAX_FOREGROUND_PATH_P99_MS
+      ? [
+          `metric=large-group order p99 ms actual=${largeGroupPathSample.orderP99Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P99_MS} seed=${largeGroupPathSample.seed} scenario=96-unit-slot-generation`,
+        ]
+      : []),
     ...routingFailures.flatMap((sample) => [
-      ...(sample.p95Ms > MAX_FOREGROUND_PATH_P95_MS ? [`metric=flow-field routing p95 ms actual=${sample.p95Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P95_MS} seed=${sample.seed} scenario=${sample.scenario}`] : []),
-      ...(sample.p99Ms > MAX_FOREGROUND_PATH_P99_MS ? [`metric=flow-field routing p99 ms actual=${sample.p99Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P99_MS} seed=${sample.seed} scenario=${sample.scenario}`] : []),
+      ...(sample.p95Ms > MAX_FOREGROUND_PATH_P95_MS
+        ? [
+            `metric=flow-field routing p95 ms actual=${sample.p95Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P95_MS} seed=${sample.seed} scenario=${sample.scenario}`,
+          ]
+        : []),
+      ...(sample.p99Ms > MAX_FOREGROUND_PATH_P99_MS
+        ? [
+            `metric=flow-field routing p99 ms actual=${sample.p99Ms.toFixed(2)} threshold=${MAX_FOREGROUND_PATH_P99_MS} seed=${sample.seed} scenario=${sample.scenario}`,
+          ]
+        : []),
     ]),
   ];
   throw new Error(`Performance budget exceeded:\n${failures.join("\n")}`);

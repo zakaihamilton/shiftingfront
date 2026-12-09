@@ -17,7 +17,7 @@ function generateRetroSoundtrack(durationSec = 20, sampleRate = 44100): Buffer {
   buffer.write("WAVE", 8);
   buffer.write("fmt ", 12);
   buffer.writeUInt32LE(16, 16); // PCM chunk size
-  buffer.writeUInt16LE(1, 20);  // Format: PCM
+  buffer.writeUInt16LE(1, 20); // Format: PCM
   buffer.writeUInt16LE(numChannels, 22);
   buffer.writeUInt32LE(sampleRate, 24);
   buffer.writeUInt32LE(byteRate, 28);
@@ -93,7 +93,7 @@ function generateRetroSoundtrack(durationSec = 20, sampleRate = 44100): Buffer {
     mix = Math.max(-0.95, Math.min(0.95, mix));
 
     const sample16 = Math.floor(mix * 32767);
-    buffer.writeInt16LE(sample16, offset);     // Left
+    buffer.writeInt16LE(sample16, offset); // Left
     buffer.writeInt16LE(sample16, offset + 2); // Right
     offset += 4;
   }
@@ -104,4 +104,6 @@ function generateRetroSoundtrack(durationSec = 20, sampleRate = 44100): Buffer {
 const wavBuffer = generateRetroSoundtrack(20, 44100);
 const outPath = path.resolve("brag-output/soundtrack.wav");
 fs.writeFileSync(outPath, wavBuffer);
-console.log(`Generated 20s 130BPM soundtrack at: ${outPath} (${(wavBuffer.length / 1024 / 1024).toFixed(2)} MB)`);
+console.log(
+  `Generated 20s 130BPM soundtrack at: ${outPath} (${(wavBuffer.length / 1024 / 1024).toFixed(2)} MB)`,
+);

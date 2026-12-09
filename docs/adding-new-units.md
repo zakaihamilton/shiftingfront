@@ -48,16 +48,16 @@ views. Use the art-generation contract below exactly.
 Every unit must have eight separate static WebP files. Do not submit a single
 image, a contact sheet, or one image rotated by the renderer.
 
-| Game facing | View name | Filename suffix |
-| ---: | --- | --- |
-| `0` | right | `-right-v1.webp` |
-| `1` | front-right | `-front-right-v1.webp` |
-| `2` | front | `-front-v1.webp` |
-| `3` | front-left | `-front-left-v1.webp` |
-| `4` | left | `-left-v1.webp` |
-| `5` | back-left | `-back-left-v1.webp` |
-| `6` | back | `-back-v1.webp` |
-| `7` | back-right | `-back-right-v1.webp` |
+| Game facing | View name   | Filename suffix        |
+| ----------: | ----------- | ---------------------- |
+|         `0` | right       | `-right-v1.webp`       |
+|         `1` | front-right | `-front-right-v1.webp` |
+|         `2` | front       | `-front-v1.webp`       |
+|         `3` | front-left  | `-front-left-v1.webp`  |
+|         `4` | left        | `-left-v1.webp`        |
+|         `5` | back-left   | `-back-left-v1.webp`   |
+|         `6` | back        | `-back-v1.webp`        |
+|         `7` | back-right  | `-back-right-v1.webp`  |
 
 For a unit whose identifier is `scoutBike`, the preferred files are:
 

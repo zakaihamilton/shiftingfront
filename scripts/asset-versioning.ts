@@ -5,15 +5,23 @@ import { fileURLToPath } from "node:url";
 
 /** Compare raw bytes at existing public URLs, including uncommitted changes. */
 export function changedAssetPaths(base: string, cwd = process.cwd()): string[] {
-  const git = (args: string[]) => execFileSync("git", args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
+  const git = (args: string[]) =>
+    execFileSync("git", args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
   let commit: string;
   try {
-    commit = git(["rev-parse", "--verify", "--end-of-options", `${base}^{commit}`]).toString().trim();
+    commit = git(["rev-parse", "--verify", "--end-of-options", `${base}^{commit}`])
+      .toString()
+      .trim();
   } catch {
-    throw new Error(`Cannot resolve asset comparison base ${JSON.stringify(base)} to a commit. Fetch it before running this check.`);
+    throw new Error(
+      `Cannot resolve asset comparison base ${JSON.stringify(base)} to a commit. Fetch it before running this check.`,
+    );
   }
   const root = git(["rev-parse", "--show-toplevel"]).toString().trim();
-  const entries = git(["ls-tree", "-r", "-z", commit, "--", "public/art", "public/icons"]).toString().split("\0").filter(Boolean);
+  const entries = git(["ls-tree", "-r", "-z", commit, "--", "public/art", "public/icons"])
+    .toString()
+    .split("\0")
+    .filter(Boolean);
   const changed: string[] = [];
   for (const entry of entries) {
     const separator = entry.indexOf("\t");
@@ -39,7 +47,9 @@ export function checkAssetVersioning(args: string[]): number {
   try {
     const changed = changedAssetPaths(args[1]);
     if (changed.length) {
-      console.error("Immutable assets changed bytes at existing URLs. Rename each replacement and update references and service-worker precache entries:");
+      console.error(
+        "Immutable assets changed bytes at existing URLs. Rename each replacement and update references and service-worker precache entries:",
+      );
       for (const path of changed) console.error(`  ${path}`);
       return 1;
     }

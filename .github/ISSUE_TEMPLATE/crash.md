@@ -1,4 +1,5 @@
 ---
+
 name: Crash
 about: Runtime crash, including ErrorBoundary diagnostics
 title: "[Crash] "

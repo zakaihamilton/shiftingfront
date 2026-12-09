@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  BARS_PER_SECTION,
-  composeMusic,
-  MUSIC_BARS,
-  MUSIC_STEPS,
-  midiToHz,
-  STEPS_PER_BAR,
-  TUTORIAL_MUSIC_MISSION,
-} from "../../lib/audio/compose";
+import { composeMusic, STEPS_PER_BAR } from "../../lib/audio/compose";
 import { cueMotifPhrases } from "../../lib/audio/compose/cueThemes";
 import { chordToneMidi } from "../../lib/audio/compose/helpers";
 import { missionMotifPalette } from "../../lib/audio/compose/missionThemes";

@@ -6,11 +6,11 @@ The commander prioritizes primary objectives and does not deliberately pursue
 bonus challenges. Human timings that include those challenges are not measured
 by this sweep.
 
-| Rules / sample | Runs | Wins | Losses | Unfinished | Median min | P90 min | Wins in 5–12 min |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Legacy, seeds 0000–0039 | 240 | 230 | 4 | 6 | 4.15 | 12.00 | 30.9% |
-| Current, seeds 0000–0039 | 240 | 236 | 4 | 0 | 7.07 | 13.19 | 72.5% |
-| Current, seeds 0040–0079 | 240 | 228 | 10 | 2 | 6.97 | 13.63 | 70.2% |
+| Rules / sample           | Runs | Wins | Losses | Unfinished | Median min | P90 min | Wins in 5–12 min |
+| ------------------------ | ---: | ---: | -----: | ---------: | ---------: | ------: | ---------------: |
+| Legacy, seeds 0000–0039  |  240 |  230 |      4 |          6 |       4.15 |   12.00 |            30.9% |
+| Current, seeds 0000–0039 |  240 |  236 |      4 |          0 |       7.07 |   13.19 |            72.5% |
+| Current, seeds 0040–0079 |  240 |  228 |     10 |          2 |       6.97 |   13.63 |            70.2% |
 
 ## Acceptance
 
@@ -29,20 +29,20 @@ baseline (171/236; 72.46% unrounded) and 70.2% on held-out seeds (160/228;
 
 ## Mission timing
 
-| Mission | Legacy median min | Current median min | Current P90 min |
-| --- | ---: | ---: | ---: |
-| annihilate | 7.90 | 9.77 | 16.25 |
-| decapitate | 5.15 | 10.33 | 14.01 |
-| destroyMarked | 5.62 | 8.84 | 13.64 |
-| escort | 4.29 | 5.43 | 6.93 |
-| extraction | 2.30 | 7.55 | 8.57 |
-| forceQuota | 3.32 | 7.33 | 11.70 |
-| harvestQuota | 6.08 | 7.59 | 12.76 |
-| holdTheLine | 9.00 | 9.00 | 14.00 |
-| razeAll | 7.93 | 13.33 | 17.94 |
-| rescue | 1.66 | 5.99 | 7.55 |
-| sabotage | 6.09 | 6.95 | 12.95 |
-| structureQuota | 2.67 | 5.55 | 9.86 |
+| Mission        | Legacy median min | Current median min | Current P90 min |
+| -------------- | ----------------: | -----------------: | --------------: |
+| annihilate     |              7.90 |               9.77 |           16.25 |
+| decapitate     |              5.15 |              10.33 |           14.01 |
+| destroyMarked  |              5.62 |               8.84 |           13.64 |
+| escort         |              4.29 |               5.43 |            6.93 |
+| extraction     |              2.30 |               7.55 |            8.57 |
+| forceQuota     |              3.32 |               7.33 |           11.70 |
+| harvestQuota   |              6.08 |               7.59 |           12.76 |
+| holdTheLine    |              9.00 |               9.00 |           14.00 |
+| razeAll        |              7.93 |              13.33 |           17.94 |
+| rescue         |              1.66 |               5.99 |            7.55 |
+| sabotage       |              6.09 |               6.95 |           12.95 |
+| structureQuota |              2.67 |               5.55 |            9.86 |
 
 ## Advanced armies
 
@@ -54,12 +54,12 @@ less than ten percentage points of possible advantage under the dominance
 rule. The defining-unit column counts medics and repair trucks for the
 competent reference and support composition.
 
-| Strategy | Runs | Win rate | Produced defining units |
-| --- | ---: | ---: | ---: |
-| competent | 240 | 95.4% | 422 |
-| behemoths | 240 | 91.3% | 240 |
-| aircraft | 240 | 79.6% | 518 |
-| support | 240 | 93.3% | 1423 |
+| Strategy  | Runs | Win rate | Produced defining units |
+| --------- | ---: | -------: | ----------------------: |
+| competent |  240 |    95.4% |                     422 |
+| behemoths |  240 |    91.3% |                     240 |
+| aircraft  |  240 |    79.6% |                     518 |
+| support   |  240 |    93.3% |                    1423 |
 
 Dominance criterion: above 90% wins and at least 10 percentage points ahead of competent combined arms in matching families with at least eight samples. No strategy meets the criterion; unit stats remain unchanged.
 
@@ -84,16 +84,16 @@ initial bounded trials; the final quota factors were refined against both full
 seed ranges below. All trials used a 36-minute diagnostic budget for untimed
 operations.
 
-| Group | Multiplier | Runs | Wins | Unfinished | Wins in 5–12 min | Gates |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Routes | 0.75 | 62 | 55 | 0 | 7.3% | Failed map diagnostics |
-| Routes | 1 | 62 | 59 | 0 | 20.3% | Passed |
-| Routes | 1.25 | 62 | 56 | 0 | 33.9% | Passed after diagnostic repair; selected |
-| Routes | 1.5 | 62 | 56 | 0 | 50.0% | Failed map diagnostics; rejected |
-| Quotas | 0.75 | 44 | 43 | 1 | 18.6% | Passed |
-| Quotas | 1 | 44 | 43 | 1 | 41.9% | Passed |
-| Quotas | 1.25 | 44 | 43 | 1 | 58.1% | Passed |
-| Quotas | 1.5 | 44 | 43 | 1 | 65.1% | Best initial candidate |
+| Group  | Multiplier | Runs | Wins | Unfinished | Wins in 5–12 min | Gates                                    |
+| ------ | ---------: | ---: | ---: | ---------: | ---------------: | ---------------------------------------- |
+| Routes |       0.75 |   62 |   55 |          0 |             7.3% | Failed map diagnostics                   |
+| Routes |          1 |   62 |   59 |          0 |            20.3% | Passed                                   |
+| Routes |       1.25 |   62 |   56 |          0 |            33.9% | Passed after diagnostic repair; selected |
+| Routes |        1.5 |   62 |   56 |          0 |            50.0% | Failed map diagnostics; rejected         |
+| Quotas |       0.75 |   44 |   43 |          1 |            18.6% | Passed                                   |
+| Quotas |          1 |   44 |   43 |          1 |            41.9% | Passed                                   |
+| Quotas |       1.25 |   44 |   43 |          1 |            58.1% | Passed                                   |
+| Quotas |        1.5 |   44 |   43 |          1 |            65.1% | Best initial candidate                   |
 
 The 1.65 force/structure factor reached 70.6% on the baseline but 68.3% on
 held-out seeds. Raising every quota further moved late completions past 12
