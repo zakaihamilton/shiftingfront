@@ -208,15 +208,13 @@ export class MultiplayerSynchronization {
     const checksum = stateChecksum(state);
     if (checksum !== expectedChecksum) {
       try {
-        this.options
-          .sender()
-          .send({
-            type: "resync-check",
-            protocolVersion: SKIRMISH_MATCH_SETTINGS.protocolVersion,
-            tick: state.tick,
-            checksum,
-            verified: false,
-          });
+        this.options.sender().send({
+          type: "resync-check",
+          protocolVersion: SKIRMISH_MATCH_SETTINGS.protocolVersion,
+          tick: state.tick,
+          checksum,
+          verified: false,
+        });
       } catch {}
       this.fail();
       return false;
@@ -225,15 +223,13 @@ export class MultiplayerSynchronization {
     this.installedSnapshotTick = state.tick;
     this.snapshotConsumer?.(state);
     try {
-      this.options
-        .sender()
-        .send({
-          type: "resync-check",
-          protocolVersion: SKIRMISH_MATCH_SETTINGS.protocolVersion,
-          tick: state.tick,
-          checksum,
-          verified: true,
-        });
+      this.options.sender().send({
+        type: "resync-check",
+        protocolVersion: SKIRMISH_MATCH_SETTINGS.protocolVersion,
+        tick: state.tick,
+        checksum,
+        verified: true,
+      });
     } catch {}
     this.options.setNotice("Synchronization restored.");
     this.options.publish();
@@ -279,14 +275,12 @@ export class MultiplayerSynchronization {
     this.reportedChecks.add(tick);
     while (this.reportedChecks.size > CHECK_HISTORY_LIMIT)
       this.reportedChecks.delete(this.reportedChecks.values().next().value!);
-    this.options
-      .sender()
-      .send({
-        type: "desync",
-        protocolVersion: SKIRMISH_MATCH_SETTINGS.protocolVersion,
-        tick,
-        checksum: own,
-      });
+    this.options.sender().send({
+      type: "desync",
+      protocolVersion: SKIRMISH_MATCH_SETTINGS.protocolVersion,
+      tick,
+      checksum: own,
+    });
   }
 
   /** Drop one divergent guest. A single seat must not end the match for everyone else. */

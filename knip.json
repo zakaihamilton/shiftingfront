@@ -7,19 +7,7 @@
     "tests/**/*.test.tsx",
     "tests/e2e/**/*.spec.ts"
   ],
-  "project": [
-    "app/**/*.{ts,tsx}",
-    "components/**/*.{ts,tsx}",
-    "lib/**/*.{ts,tsx}",
-    "scripts/*.ts"
-  ],
-  "include": [
-    "files",
-    "dependencies",
-    "devDependencies",
-    "unlisted",
-    "binaries",
-    "unresolved"
-  ],
+  "project": ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}", "lib/**/*.{ts,tsx}", "scripts/*.ts"],
+  "include": ["files", "dependencies", "devDependencies", "unlisted", "binaries", "unresolved"],
   "ignoreDependencies": ["sharp"]
 }

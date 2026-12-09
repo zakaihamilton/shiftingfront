@@ -1,12 +1,11 @@
 // Shifting Front Service Worker — Offline PWA Cache (Complete Runtime Precache)
 const CACHE_NAME = "shiftingfront-v6";
 const requestedDeploymentId = new URL(self.location.href).searchParams.get("dpl");
-const DEPLOYMENT_ID = requestedDeploymentId && /^[a-zA-Z0-9_-]{1,80}$/.test(requestedDeploymentId)
-  ? requestedDeploymentId
-  : null;
-const ACTIVE_CACHE_NAME = DEPLOYMENT_ID
-  ? `shiftingfront-${DEPLOYMENT_ID}`
-  : CACHE_NAME;
+const DEPLOYMENT_ID =
+  requestedDeploymentId && /^[a-zA-Z0-9_-]{1,80}$/.test(requestedDeploymentId)
+    ? requestedDeploymentId
+    : null;
+const ACTIVE_CACHE_NAME = DEPLOYMENT_ID ? `shiftingfront-${DEPLOYMENT_ID}` : CACHE_NAME;
 const RUNTIME_PRECACHE_MANIFEST = "/_next/static/offline-precache.json";
 
 const CORE_PRECACHE = [
@@ -397,13 +396,25 @@ async function precacheRuntime(cache) {
   const response = await fetch(RUNTIME_PRECACHE_MANIFEST, { cache: "no-store" });
   if (!response.ok) throw new Error(`Failed to load runtime precache manifest: ${response.status}`);
   const urls = await response.json();
-  if (!Array.isArray(urls) || urls.length === 0 || urls.some((url) => {
-    if (typeof url !== "string" || !url.startsWith("/_next/static/")) return true;
-    const parsed = new URL(url, self.location.href);
-    return parsed.origin !== self.location.origin || !parsed.pathname.startsWith("/_next/static/")
-      || parsed.search !== "" || parsed.hash !== "" || !/\.(?:js|css|woff2?)$/.test(parsed.pathname);
-  })) throw new Error("Invalid runtime precache manifest");
-  await Promise.all(urls.map((url) => precacheUrl(cache, url, { required: true, discover: false })));
+  if (
+    !Array.isArray(urls) ||
+    urls.length === 0 ||
+    urls.some((url) => {
+      if (typeof url !== "string" || !url.startsWith("/_next/static/")) return true;
+      const parsed = new URL(url, self.location.href);
+      return (
+        parsed.origin !== self.location.origin ||
+        !parsed.pathname.startsWith("/_next/static/") ||
+        parsed.search !== "" ||
+        parsed.hash !== "" ||
+        !/\.(?:js|css|woff2?)$/.test(parsed.pathname)
+      );
+    })
+  )
+    throw new Error("Invalid runtime precache manifest");
+  await Promise.all(
+    urls.map((url) => precacheUrl(cache, url, { required: true, discover: false })),
+  );
 }
 
 self.addEventListener("install", (event) => {
@@ -411,17 +422,17 @@ self.addEventListener("install", (event) => {
     caches
       .open(ACTIVE_CACHE_NAME)
       .then(async (cache) => {
-        await Promise.all(
-          [
-            precacheRuntime(cache),
-            ...CORE_PRECACHE.map((url) => precacheUrl(cache, url, { required: true, discover: true })),
-          ],
-        );
+        await Promise.all([
+          precacheRuntime(cache),
+          ...CORE_PRECACHE.map((url) =>
+            precacheUrl(cache, url, { required: true, discover: true }),
+          ),
+        ]);
         const core = new Set(CORE_PRECACHE);
         await Promise.allSettled(
-          PRECACHE_URLS
-            .filter((url) => !core.has(url))
-            .map((url) => precacheUrl(cache, url, { required: false, discover: false })),
+          PRECACHE_URLS.filter((url) => !core.has(url)).map((url) =>
+            precacheUrl(cache, url, { required: false, discover: false }),
+          ),
         );
       })
       .then(() => self.skipWaiting()),
@@ -466,7 +477,8 @@ self.addEventListener("fetch", (event) => {
         .then((response) => {
           if (response.status === 200) {
             const clone = response.clone();
-            caches.open(ACTIVE_CACHE_NAME)
+            caches
+              .open(ACTIVE_CACHE_NAME)
               .then((cache) => cache.put(request, clone))
               .catch(() => {
                 // Keep serving the network response when the page cannot be cached.
@@ -484,13 +496,10 @@ self.addEventListener("fetch", (event) => {
           const fallback = await cache.match("/");
           return (
             fallback ||
-            new Response(
-              "Offline — Launch from installed app or reconnect to network.",
-              {
-                status: 503,
-                headers: { "Content-Type": "text/plain" },
-              },
-            )
+            new Response("Offline — Launch from installed app or reconnect to network.", {
+              status: 503,
+              headers: { "Content-Type": "text/plain" },
+            })
           );
         }),
     );

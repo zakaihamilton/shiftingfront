@@ -8,12 +8,12 @@ On non-Vercel production deployments, loopback requests skip the edge check only
 
 Suggested Vercel Firewall rules for Preview and Production:
 
-| Route | Limit | Window |
-| --- | ---: | ---: |
-| `POST /api/multiplayer/rooms` (`shiftingfront-multiplayer-room-create`) | 10 requests per IP | 10 minutes |
-| `POST /api/multiplayer/rooms/join` (`shiftingfront-multiplayer-room-join`) | 20 requests per IP | 1 minute |
-| `POST /api/multiplayer/handshake` (`shiftingfront-multiplayer-handshake`) | 60 requests per IP | 1 minute |
-| `POST /api/multiplayer/peer-credentials` (`shiftingfront-multiplayer-peer-credentials`) | 120 requests per IP | 1 minute |
+| Route                                                                                   |               Limit |     Window |
+| --------------------------------------------------------------------------------------- | ------------------: | ---------: |
+| `POST /api/multiplayer/rooms` (`shiftingfront-multiplayer-room-create`)                 |  10 requests per IP | 10 minutes |
+| `POST /api/multiplayer/rooms/join` (`shiftingfront-multiplayer-room-join`)              |  20 requests per IP |   1 minute |
+| `POST /api/multiplayer/handshake` (`shiftingfront-multiplayer-handshake`)               |  60 requests per IP |   1 minute |
+| `POST /api/multiplayer/peer-credentials` (`shiftingfront-multiplayer-peer-credentials`) | 120 requests per IP |   1 minute |
 
 Configure all four `@vercel/firewall` custom rules in Preview and Production, then verify them with `APP_URL=https://your-deployment.example ./scripts/verify-multiplayer-firewall.sh`. The script exceeds each route's configured threshold using invalid payloads; those requests cannot mint Peerovo credentials. For other production hosts, configure equivalent shared edge rules for every listed route and set `MULTIPLAYER_EDGE_RATE_LIMIT_CONFIGURED=true`; multiplayer routes return `503` by default on non-Vercel production deployments. Do not add an instance-local limiter: serverless instances do not share counters.
 

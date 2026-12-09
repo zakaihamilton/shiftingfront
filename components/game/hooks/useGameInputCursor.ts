@@ -52,6 +52,7 @@ export function useGameInputCursor(options: {
     hoverRef,
     selectedRef,
     placeRef,
+    repairMode,
     repairRef,
     sellRef,
     cancelCameraFocus,
@@ -78,16 +79,16 @@ export function useGameInputCursor(options: {
         hoverEntity: tile ? entityAt(state, tile.x, tile.y) : undefined,
         selectedIds: [...selectedRef.current],
         placeKind: placeRef.current,
-        repairMode: repairRef.current,
+        repairMode: repairMode ?? repairRef.current,
         sellMode: sellRef.current,
       });
     },
-    [hoverRef, placeRef, repairRef, selectedRef, sellRef, stateRef],
+    [hoverRef, placeRef, repairMode, repairRef, selectedRef, sellRef, stateRef],
   );
 
   useLayoutEffect(() => {
     syncCursor();
-  }, [options.placeKind, options.repairMode, options.sellMode, options.selectedIds, syncCursor]);
+  }, [syncCursor]);
 
   const onWheel = useCallback(
     (event: WheelEvent) => {

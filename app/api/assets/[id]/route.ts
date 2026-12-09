@@ -1,4 +1,10 @@
-import { ASSET_API_HEADERS, ASSET_API_VERSION, assetCorsPreflight, toAssetApiItem, withAssetRoute } from "@/lib/gen/assetApi";
+import {
+  ASSET_API_HEADERS,
+  ASSET_API_VERSION,
+  assetCorsPreflight,
+  toAssetApiItem,
+  withAssetRoute,
+} from "@/lib/gen/assetApi";
 
 export const GET = withAssetRoute((asset, request) => {
   return Response.json(

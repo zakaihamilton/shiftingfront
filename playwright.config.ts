@@ -31,14 +31,25 @@ export default defineConfig({
     headless: true,
   },
   projects: [
-    { name: "webkit-saves", testMatch: /persistence\.spec\.ts/, use: { ...devices["Desktop Safari"] } },
-    { name: "desktop", use: { ...devices["Desktop Chrome"], launchOptions: chromiumLaunchOptions } },
+    {
+      name: "webkit-saves",
+      testMatch: /persistence\.spec\.ts/,
+      use: { ...devices["Desktop Safari"] },
+    },
+    {
+      name: "desktop",
+      use: { ...devices["Desktop Chrome"], launchOptions: chromiumLaunchOptions },
+    },
     {
       name: "iphone-touch",
       testMatch: /responsive\.spec\.ts/,
       use: { ...devices["iPhone 13"], browserName: "webkit" },
     },
-    { name: "android-touch", testMatch: /responsive\.spec\.ts/, use: { ...devices["Pixel 5"], launchOptions: chromiumLaunchOptions } },
+    {
+      name: "android-touch",
+      testMatch: /responsive\.spec\.ts/,
+      use: { ...devices["Pixel 5"], launchOptions: chromiumLaunchOptions },
+    },
   ],
   webServer: {
     command: `NEXT_PUBLIC_DISABLE_ANALYTICS=1 NEXT_PUBLIC_E2E_MUTE_MUSIC=1 NEXT_PUBLIC_E2E_MUTE_SFX=1 NEXT_PUBLIC_E2E_MULTIPLAYER=1 pnpm build && PORT=${port} HOSTNAME=127.0.0.1 pnpm start`,

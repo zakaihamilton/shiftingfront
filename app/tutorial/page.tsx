@@ -5,7 +5,9 @@ import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { TUTORIAL_SEED } from "@/lib/sim/tutorial";
 
 function TutorialSession() {
-  return <DynamicGameClient key="tutorial" seed={TUTORIAL_SEED} mission={0} resume={false} tutorial />;
+  return (
+    <DynamicGameClient key="tutorial" seed={TUTORIAL_SEED} mission={0} resume={false} tutorial />
+  );
 }
 
 export default function TutorialPage() {

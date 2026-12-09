@@ -74,13 +74,15 @@
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
     "@vercel/firewall": "^1.2.6",
-    "next": "16.4.6",
+    "next": "16.5.1",
     "peerjs": "^1.5.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "visitoring": "^0.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@biomejs/biome": "2.6.6",
     "@playwright/test": "^1.65.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
@@ -98,15 +100,13 @@
     "knip": "^6.44.1",
     "license-checker": "^25.0.1",
     "markdownlint-cli2": "^0.24.0",
-    "repnix": "^1.1.0",
+    "repnix": "^1.2.0",
     "sharp": "0.35.5",
+    "stylelint": "^18.0.0",
+    "stylelint-config-standard": "^41.0.0",
     "tsx": "^4.23.15",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.3.6",
-    "vitest": "^5.1.0",
-    "@axe-core/playwright": "^4.14.0",
-    "stylelint": "^18.0.0",
-    "stylelint-config-standard": "^41.0.0",
-    "@biomejs/biome": "2.6.6"
+    "vitest": "^5.1.0"
   }
 }

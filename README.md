@@ -30,12 +30,12 @@ Every campaign contains six operations: three classic objectives and three scena
 
 ## The mission board
 
-| Mission style | The job |
-| --- | --- |
-| Build the advantage | Harvest resources, train a force, or construct the required infrastructure. |
-| Break the enemy | Destroy marked positions, raze the base, decapitate enemy command, or annihilate the opposing force. |
-| Hold under pressure | Keep your Command HQ standing while the clock and enemy attacks close in. |
-| Run the operation | Escort a convoy, sabotage marked structures, rescue stranded units, or extract cargo before time runs out. |
+| Mission style       | The job                                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Build the advantage | Harvest resources, train a force, or construct the required infrastructure.                                |
+| Break the enemy     | Destroy marked positions, raze the base, decapitate enemy command, or annihilate the opposing force.       |
+| Hold under pressure | Keep your Command HQ standing while the clock and enemy attacks close in.                                  |
+| Run the operation   | Escort a convoy, sabotage marked structures, rescue stranded units, or extract cargo before time runs out. |
 
 Every mission also carries secondary objectives, such as protecting your Construction Yard, keeping combat units alive, or finishing before the final push. Lose your Command HQ and the campaign is lost.
 
@@ -51,16 +51,16 @@ Use Barracks for Infantry, Anti-armor units, and Field Medics. Use a Vehicle Pla
 
 The battlefield supports mouse, keyboard, and touch play. The HUD shows the complete shortcut list in-game; these are the essentials:
 
-| Input | Action |
-| --- | --- |
-| Left click / drag | Select units and buildings. |
-| Right click | Move while firing at enemies on the way; attack enemy targets, harvest ore, or assign support. |
-| Ctrl / Cmd + right click | Explicit attack-move order with the same attack-and-continue behavior. |
-| WASD / arrow keys | Pan the camera. |
-| Two-finger trackpad scroll / mouse wheel | Pan the camera with the gesture. |
-| `R` / `F` / `X` | Repair, scrap, or stop selected units. |
-| `Space` / `Esc` | Center on the selection, or pause and cancel. |
-| Touch under 800px | Use the mobile command tray. |
+| Input                                    | Action                                                                                         |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Left click / drag                        | Select units and buildings.                                                                    |
+| Right click                              | Move while firing at enemies on the way; attack enemy targets, harvest ore, or assign support. |
+| Ctrl / Cmd + right click                 | Explicit attack-move order with the same attack-and-continue behavior.                         |
+| WASD / arrow keys                        | Pan the camera.                                                                                |
+| Two-finger trackpad scroll / mouse wheel | Pan the camera with the gesture.                                                               |
+| `R` / `F` / `X`                          | Repair, scrap, or stop selected units.                                                         |
+| `Space` / `Esc`                          | Center on the selection, or pause and cancel.                                                  |
+| Touch under 800px                        | Use the mobile command tray.                                                                   |
 
 ## Start playing
 
@@ -78,13 +78,13 @@ Campaign and tutorial play work without multiplayer configuration. Missing confi
 
 The Next.js server needs these server-only variables to enable room creation and joining:
 
-| Variable | Purpose |
-| --- | --- |
-| `PEEROVO_API_URL` | Peerovo API base URL used by the server routes. |
-| `PEEROVO_PROJECT_ID` | Peerovo project identifier. |
-| `PEEROVO_PROJECT_API_KEY` | Server-only project credential used to issue scoped peer tokens. |
-| `MULTIPLAYER_ROOM_SIGNING_SECRET` | At least 32 bytes of secret material used to sign room grants. |
-| `PEEROVO_SIGNALING_ORIGIN` | PeerJS signaling origin returned by Peerovo `/v1/config`, allowed by the browser CSP. |
+| Variable                          | Purpose                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| `PEEROVO_API_URL`                 | Peerovo API base URL used by the server routes.                                       |
+| `PEEROVO_PROJECT_ID`              | Peerovo project identifier.                                                           |
+| `PEEROVO_PROJECT_API_KEY`         | Server-only project credential used to issue scoped peer tokens.                      |
+| `MULTIPLAYER_ROOM_SIGNING_SECRET` | At least 32 bytes of secret material used to sign room grants.                        |
+| `PEEROVO_SIGNALING_ORIGIN`        | PeerJS signaling origin returned by Peerovo `/v1/config`, allowed by the browser CSP. |
 
 The room API is stateless, following HostPresent's Peerovo integration. It derives a Peerovo session ID from the six-letter code and signs short-lived host and guest grants; the selected seed is carried only in the signed host grant. Peerovo receives the server-only project key and issues a short-lived token for each exact peer ID. The browser receives that peer token, PeerJS settings, and ICE servers, never the project key. The host keeps the live roster, assigns stable seats, rejects a fifth player and locks the roster at Start. Room state and campaign progression stay in the game and browser; the server keeps no room registry.
 
@@ -103,17 +103,17 @@ Open [http://localhost:3000](http://localhost:3000), choose **New Game**, enter 
 
 ### Useful commands
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm dev` | Start the development server. |
-| `pnpm build && pnpm start` | Build and serve the production app. |
-| `pnpm test` | Run the full Vitest suite. |
-| `pnpm verify:fast` | Recommended local pre-push check: type checking, linting, and the fast test tier. |
-| `pnpm test:e2e` | Run the Playwright browser smoke tests. |
-| `pnpm test:visual` | Run Playwright visual regression tests. |
-| `pnpm health:audit` | Audit dependencies for security vulnerabilities. |
-| `pnpm inspect 0421` | Inspect a generated campaign as JSON. |
-| `pnpm sim --seed 0421 --mission 0 --ticks 200` | Run a mission through the headless simulation. |
+| Command                                        | Purpose                                                                           |
+| ---------------------------------------------- | --------------------------------------------------------------------------------- |
+| `pnpm dev`                                     | Start the development server.                                                     |
+| `pnpm build && pnpm start`                     | Build and serve the production app.                                               |
+| `pnpm test`                                    | Run the full Vitest suite.                                                        |
+| `pnpm verify:fast`                             | Recommended local pre-push check: type checking, linting, and the fast test tier. |
+| `pnpm test:e2e`                                | Run the Playwright browser smoke tests.                                           |
+| `pnpm test:visual`                             | Run Playwright visual regression tests.                                           |
+| `pnpm health:audit`                            | Audit dependencies for security vulnerabilities.                                  |
+| `pnpm inspect 0421`                            | Inspect a generated campaign as JSON.                                             |
+| `pnpm sim --seed 0421 --mission 0 --ticks 200` | Run a mission through the headless simulation.                                    |
 
 See [`package.json`](package.json) for the complete script catalog, including health, balance, performance, and asset tooling.
 

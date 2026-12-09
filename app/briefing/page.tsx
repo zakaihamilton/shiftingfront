@@ -13,12 +13,25 @@ function Inner() {
   const returnToGame = sp.get("return") === "game";
   const replay = sp.get("replay") === "1";
   const origin = navigationOrigin(sp.get("from"));
-  return <BriefingScreen key={`${seed}:${mission}:${returnToGame}:${replay}:${origin}`} seed={seed} mission={mission} returnToGame={returnToGame} replay={replay} origin={origin} />;
+  return (
+    <BriefingScreen
+      key={`${seed}:${mission}:${returnToGame}:${replay}:${origin}`}
+      seed={seed}
+      mission={mission}
+      returnToGame={returnToGame}
+      replay={replay}
+      origin={origin}
+    />
+  );
 }
 
 export default function BriefingPage() {
   return (
-    <RouteBoundary loadingText="Loading briefing…" eyebrow="Signal lost" title="Briefing unavailable">
+    <RouteBoundary
+      loadingText="Loading briefing…"
+      eyebrow="Signal lost"
+      title="Briefing unavailable"
+    >
       <Inner />
     </RouteBoundary>
   );

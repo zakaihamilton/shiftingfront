@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 
-export const MAX_MULTIPLAYER_REQUEST_BODY_BYTES = 8 * 1024;
+const MAX_MULTIPLAYER_REQUEST_BODY_BYTES = 8 * 1024;
 
-export type JsonRequestError = "invalid_request" | "request_too_large";
-export type JsonRequestResult =
-  | { ok: true; value: unknown }
-  | { ok: false; reason: JsonRequestError };
+type JsonRequestError = "invalid_request" | "request_too_large";
+type JsonRequestResult = { ok: true; value: unknown } | { ok: false; reason: JsonRequestError };
+type JsonObjectRequestResult =
+  | { ok: true; value: Record<string, unknown> }
+  | { ok: false; response: NextResponse };
 
 /** Read a small JSON body without buffering an attacker-controlled payload in full. */
-export async function readMultiplayerJsonRequest(request: Request): Promise<JsonRequestResult> {
+async function readMultiplayerJsonRequest(request: Request): Promise<JsonRequestResult> {
   const contentLength = request.headers.get("content-length");
   if (contentLength !== null) {
     if (!/^\d+$/.test(contentLength)) return { ok: false, reason: "invalid_request" };
@@ -44,11 +45,11 @@ export async function readMultiplayerJsonRequest(request: Request): Promise<Json
   }
 }
 
-export function isJsonObject(value: unknown): value is Record<string, unknown> {
+function isJsonObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-export function multiplayerJsonRequestError(reason: JsonRequestError): NextResponse {
+function multiplayerJsonRequestError(reason: JsonRequestError): NextResponse {
   return NextResponse.json(
     { error: reason },
     {
@@ -56,4 +57,17 @@ export function multiplayerJsonRequestError(reason: JsonRequestError): NextRespo
       headers: { "Cache-Control": "no-store" },
     },
   );
+}
+
+export async function readMultiplayerJsonObjectRequest(
+  request: Request,
+): Promise<JsonObjectRequestResult> {
+  const parsed = await readMultiplayerJsonRequest(request);
+  if (!parsed.ok) {
+    return { ok: false, response: multiplayerJsonRequestError(parsed.reason) };
+  }
+  if (!isJsonObject(parsed.value)) {
+    return { ok: false, response: multiplayerJsonRequestError("invalid_request") };
+  }
+  return { ok: true, value: parsed.value };
 }

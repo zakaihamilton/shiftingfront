@@ -49,7 +49,9 @@ function parseArg(name: string, fallback: string): string {
 
 const levelArg = parseArg("level", "high").toLowerCase() as Severity;
 if (!(levelArg in SEVERITY_RANK)) {
-  console.error(`Invalid --level: "${levelArg}". Supported levels: ${Object.keys(SEVERITY_RANK).join(", ")}`);
+  console.error(
+    `Invalid --level: "${levelArg}". Supported levels: ${Object.keys(SEVERITY_RANK).join(", ")}`,
+  );
   process.exit(1);
 }
 
@@ -119,7 +121,9 @@ function main() {
 
   const result = evaluateAuditOutput(stdout, levelArg);
   if (!result.summary) {
-    console.error("pnpm audit output did not include a summary; treating the dependency check as failed.");
+    console.error(
+      "pnpm audit output did not include a summary; treating the dependency check as failed.",
+    );
     if (audit.stderr.trim()) console.error(audit.stderr.trim());
     process.exit(1);
   }
@@ -130,13 +134,17 @@ function main() {
     process.exit(0);
   }
 
-  console.log(`[audit] Scanned ${result.totalDependencies} dependencies with threshold level: ${levelArg.toUpperCase()}`);
+  console.log(
+    `[audit] Scanned ${result.totalDependencies} dependencies with threshold level: ${levelArg.toUpperCase()}`,
+  );
   console.log(
     `[audit] Summary: ${result.summary.critical} critical, ${result.summary.high} high, ${result.summary.moderate} moderate, ${result.summary.low} low, ${result.summary.info} info`,
   );
 
   if (result.failingAdvisories.length > 0) {
-    console.error(`\nFound ${result.failingAdvisories.length} advisory(ies) at or above ${levelArg.toUpperCase()} severity:\n`);
+    console.error(
+      `\nFound ${result.failingAdvisories.length} advisory(ies) at or above ${levelArg.toUpperCase()} severity:\n`,
+    );
     for (const item of result.failingAdvisories) {
       const { advisory, path } = item;
       console.error(`- [${advisory.severity.toUpperCase()}] ${advisory.module_name} (${path})`);
@@ -151,7 +159,9 @@ function main() {
     process.exit(1);
   }
 
-  console.log(`✓ Dependency audit passed: 0 vulnerabilities found at or above ${levelArg.toUpperCase()} threshold.`);
+  console.log(
+    `✓ Dependency audit passed: 0 vulnerabilities found at or above ${levelArg.toUpperCase()} threshold.`,
+  );
   process.exit(0);
 }
 
