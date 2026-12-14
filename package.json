@@ -69,7 +69,8 @@
     "health:a11y": "tsx scripts/e2e-preflight.ts && playwright test tests/e2e/guardrails.spec.ts --project=desktop --grep=WCAG",
     "health:visual": "tsx scripts/e2e-preflight.ts && playwright test tests/e2e/visual.spec.ts --project=desktop",
     "health:interactions": "vitest run tests/ui/codeInput.test.tsx",
-    "health:styles": "stylelint --formatter json \"**/*.{css,pcss,postcss}\""
+    "health:styles": "stylelint --formatter json \"**/*.{css,pcss,postcss}\"",
+    "health:monorepo": "syncpack lint"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -104,6 +105,7 @@
     "sharp": "0.35.5",
     "stylelint": "^18.0.0",
     "stylelint-config-standard": "^41.0.0",
+    "syncpack": "^15.5.0",
     "tsx": "^4.23.15",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.3.6",
